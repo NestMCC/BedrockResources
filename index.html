@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bedrock Hub</title>
+<style>
+:root{--bg:#0e0b0c;--card:#181214;--line:#2c2023;--red:#e0262d;--red2:#ff6a3d;--tx:#f3eceb;--mut:#a89a9a;--ok:#3ecf8e}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(900px 400px at 50% -100px,#3a1014,transparent),var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding-bottom:40px}
+header{padding:22px 16px 8px;max-width:760px;margin:auto}
+h1{font-size:24px;letter-spacing:.5px}
+h1 span{background:linear-gradient(90deg,var(--red),var(--red2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}
+main{max-width:760px;margin:auto;padding:0 16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:inherit;cursor:pointer}
+.tab.on{background:linear-gradient(90deg,var(--red),var(--red2));color:#fff;border-color:transparent}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label.l{display:block;font-size:12px;color:var(--mut);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.8px}
+input[type=text],input[type=url]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#100b0c;color:var(--tx);font:inherit;outline:none}
+input:focus{border-color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#100b0c;color:var(--mut);font:inherit;font-size:13px;cursor:pointer;user-select:none}
+.chip.on{border-color:var(--red);color:#fff;background:#2a1013}
+.chip small{opacity:.7}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--red),var(--red2));color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#100b0c;border:1px solid var(--line);color:var(--tx);font-weight:500}
+.btn.sm{padding:7px 11px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.src{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.src b{display:block}
+.src span{color:var(--mut);font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#2a1013;color:#ff9a8a;margin-right:4px}
+.note{font-size:12.5px;color:var(--mut);margin-top:10px}
+.msg{margin-top:10px;font-size:13px;padding:10px 12px;border-radius:12px;background:#100b0c;border:1px solid var(--line);display:none}
+.msg.ok{display:block;border-color:#1f5a40;color:var(--ok)}
+.msg.err{display:block;border-color:#6a1c20;color:#ff8f8f}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item div{min-width:0}
+.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item span{font-size:12px;color:var(--mut)}
+ol{padding-left:20px}li{margin:6px 0}
+.empty{color:var(--mut);text-align:center;padding:18px 0}
+.warn{border-color:#5a3b12;background:#1c1409}
+.warn p{font-size:13px;color:#e8c58a}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Bedrock</span> Hub</h1>
+  <p class="sub">Cari &amp; unduh Add-on, Pack, dan Map Minecraft Bedrock dari 4 sumber</p>
+</header>
+<main>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-p="cari">Cari</button>
+    <button class="tab" data-p="langsung">Unduh Langsung</button>
+    <button class="tab" data-p="daftar">Daftar Saya</button>
+    <button class="tab" data-p="panduan">Panduan</button>
+  </nav>
+
+  <!-- CARI -->
+  <section class="panel on" id="p-cari">
+    <div class="card">
+      <label class="l" for="q">Kata kunci</label>
+      <input type="text" id="q" placeholder="mis. furniture, shader, skyblock, parkour" autocomplete="off">
+      <label class="l">Jenis file</label>
+      <div class="chips" id="types"></div>
+      <label class="l">Sumber</label>
+      <div class="chips" id="srcs"></div>
+      <div class="row"><button class="btn" id="go">Cari di sumber terpilih</button><button class="btn ghost" id="all">Buka semua sekaligus</button></div>
+      <p class="note">Pencarian dibuka di situs aslinya. Unduhan selalu lewat halaman resmi pembuatnya.</p>
+    </div>
+    <div id="results"></div>
+  </section>
+
+  <!-- LANGSUNG -->
+  <section class="panel" id="p-langsung">
+    <div class="card">
+      <label class="l" for="url">Tempel tautan unduhan langsung</label>
+      <input type="url" id="url" placeholder="https://.../nama-file.mcaddon" autocomplete="off">
+      <label class="l" for="nm">Nama (opsional)</label>
+      <input type="text" id="nm" placeholder="Nama untuk Daftar Saya">
+      <div class="row">
+        <button class="btn" id="dl">Unduh</button>
+        <button class="btn ghost" id="save">Simpan ke Daftar</button>
+      </div>
+      <div class="msg" id="dmsg"></div>
+      <p class="note">Format yang dikenali: <b>.mcaddon</b>, <b>.mcpack</b>, <b>.mcworld</b>, <b>.mctemplate</b>. Kalau situs sumber memblokir unduhan dari halaman lain, tautan otomatis dibuka di tab baru.</p>
+    </div>
+    <div class="card warn"><p>Unduh hanya konten yang boleh dibagikan pembuatnya, dan waspada iklan/tombol palsu di situs sumber. Jangan pernah membuka file berakhiran .exe atau .apk yang menyamar sebagai add-on.</p></div>
+  </section>
+
+  <!-- DAFTAR -->
+  <section class="panel" id="p-daftar">
+    <div class="card" id="list"></div>
+    <div class="row"><button class="btn ghost sm" id="exp">Ekspor daftar</button><button class="btn ghost sm" id="clr">Kosongkan</button></div>
+  </section>
+
+  <!-- PANDUAN -->
+  <section class="panel" id="p-panduan">
+    <div class="card">
+      <b>Memasang file</b>
+      <ol>
+        <li><b>.mcaddon / .mcpack / .mcworld / .mctemplate</b>: ketuk file hasil unduhan lalu pilih <i>Minecraft</i>. Game akan membuka dan mengimpornya otomatis.</li>
+        <li>Kalau tidak terbuka: buka aplikasi file, tahan file, pilih <i>Buka dengan</i> → Minecraft.</li>
+        <li>Add-on (Behavior + Resource Pack): saat membuat/mengedit dunia, aktifkan di <i>Behavior Packs</i> dan <i>Resource Packs</i>, lalu nyalakan <i>Eksperimen</i> bila diminta.</li>
+        <li>Texture Pack: Pengaturan → Penyimpanan atau Resource Packs → aktifkan.</li>
+        <li>Map (.mcworld): muncul di daftar dunia setelah impor selesai.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <b>Catatan jenis file</b>
+      <p class="note">.mcaddon = kumpulan beberapa pack. .mcpack = satu pack (resource, texture, atau behavior). .mcworld = dunia lengkap. Versi game dan versi add-on harus cocok, cek keterangan di halaman sumber.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const TYPES=[
+ {id:'addon',n:'Add-on',e:'.mcaddon',k:'addon'},
+ {id:'resource',n:'Resource Pack',e:'.mcpack',k:'resource pack'},
+ {id:'texture',n:'Texture Pack',e:'.mcpack',k:'texture pack'},
+ {id:'behavior',n:'Behavior Pack',e:'.mcpack',k:'behavior pack'},
+ {id:'world',n:'Dunia / Map',e:'.mcworld',k:'map'}
+];
+const SRC=[
+ {id:'mcpedl',n:'MCPEDL',d:'mcpedl.com',u:q=>'https://mcpedl.com/?s='+q},
+ {id:'cf',n:'CurseForge Bedrock',d:'curseforge.com',u:q=>'https://www.curseforge.com/minecraft-bedrock/search?search='+q},
+ {id:'pmc',n:'Planet Minecraft',d:'planetminecraft.com',u:q=>'https://www.planetminecraft.com/projects/?keywords='+q},
+ {id:'mb',n:'ModBay',d:'modbay.org',u:q=>'https://modbay.org/?s='+q}
+];
+const $=s=>document.querySelector(s);
+const st={types:new Set(['addon']),srcs:new Set(SRC.map(s=>s.id))};
+const ld=()=>{try{return JSON.parse(localStorage.getItem('bh_list')||'[]')}catch(e){return[]}};
+const sv=a=>{try{localStorage.setItem('bh_list',JSON.stringify(a))}catch(e){}};
+
+function chips(box,arr,set,lab){
+  box.innerHTML='';
+  arr.forEach(x=>{
+    const b=document.createElement('button');b.type='button';
+    b.className='chip'+(set.has(x.id)?' on':'');
+    b.innerHTML=lab(x);
+    b.onclick=()=>{set.has(x.id)?set.delete(x.id):set.add(x.id);if(!set.size)set.add(x.id);chips(box,arr,set,lab)};
+    box.appendChild(b);
+  });
+}
+function drawChips(){
+  chips($('#types'),TYPES,st.types,t=>t.n+' <small>'+t.e+'</small>');
+  chips($('#srcs'),SRC,st.srcs,s=>s.n);
+}
+function query(){
+  const base=$('#q').value.trim();
+  const ks=[...st.types].map(id=>TYPES.find(t=>t.id==id).k);
+  return [base,...(st.types.size==1?ks:[])].filter(Boolean).join(' ');
+}
+function search(open){
+  const q=encodeURIComponent(query()||'');
+  const list=SRC.filter(s=>st.srcs.has(s.id));
+  const res=$('#results');res.innerHTML='';
+  list.forEach(s=>{
+    const url=s.u(q);
+    const c=document.createElement('div');c.className='card src';
+    c.innerHTML='<div><b>'+s.n+'</b><span>'+s.d+'</span><div style="margin-top:6px">'+[...st.types].map(id=>'<span class="tag">'+TYPES.find(t=>t.id==id).e+'</span>').join('')+'</div></div>';
+    const a=document.createElement('a');a.className='btn sm';a.textContent='Buka';a.href=url;a.target='_blank';a.rel='noopener';
+    c.appendChild(a);res.appendChild(c);
+  });
+  if(open)list.forEach((s,i)=>setTimeout(()=>window.open(s.u(q),'_blank','noopener'),i*250));
+}
+$('#go').onclick=()=>search(false);
+$('#all').onclick=()=>{st.srcs=new Set(SRC.map(s=>s.id));drawChips();search(true)};
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')search(false)});
+
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.p));
+  if(t.dataset.p==='daftar')drawList();
+});
+
+// langsung
+const EXT=/\.(mcaddon|mcpack|mcworld|mctemplate)(\?|#|$)/i;
+function msg(t,k){const m=$('#dmsg');m.className='msg '+k;m.textContent=t}
+function chk(){
+  const u=$('#url').value.trim();
+  try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))throw 0}catch(e){msg('Tautan tidak valid.','err');return null}
+  if(!EXT.test(u)){msg('Tautan ini bukan file .mcaddon / .mcpack / .mcworld langsung. Akan dibuka sebagai halaman biasa.','err')}
+  return u;
+}
+$('#dl').onclick=async()=>{
+  const u=chk();if(!u)return;
+  const fn=decodeURIComponent((new URL(u).pathname.split('/').pop())||'file.mcpack');
+  try{
+    const r=await fetch(u);if(!r.ok)throw 0;
+    const b=await r.blob();
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=EXT.test(fn)?fn:'download.mcpack';
+    document.body.appendChild(a);a.click();a.remove();
+    msg('Unduhan dimulai: '+a.download,'ok');
+  }catch(e){
+    window.open(u,'_blank','noopener');
+    msg('Situs sumber tidak mengizinkan unduhan dari sini, jadi tautan dibuka di tab baru.','err');
+  }
+};
+$('#save').onclick=()=>{
+  const u=chk();if(!u)return;
+  const a=ld();
+  if(a.some(x=>x.u===u)){msg('Sudah ada di Daftar Saya.','err');return}
+  const m=u.match(EXT);
+  a.unshift({u,n:$('#nm').value.trim()||decodeURIComponent(new URL(u).pathname.split('/').pop())||u,e:m?'.'+m[1].toLowerCase():'link'});
+  sv(a);msg('Disimpan ke Daftar Saya.','ok');
+};
+
+// daftar
+function drawList(){
+  const a=ld(),box=$('#list');box.innerHTML='';
+  if(!a.length){box.innerHTML='<p class="empty">Belum ada tautan tersimpan.</p>';return}
+  a.forEach((x,i)=>{
+    const d=document.createElement('div');d.className='item';
+    d.innerHTML='<div><b></b><span></span></div>';
+    d.querySelector('b').textContent=x.n;d.querySelector('span').textContent=x.e+' · '+x.u;
+    const g=document.createElement('div');g.style.cssText='display:flex;gap:6px;flex:none';
+    const o=document.createElement('a');o.className='btn sm';o.textContent='Unduh';o.href=x.u;o.target='_blank';o.rel='noopener';
+    const r=document.createElement('button');r.className='btn ghost sm';r.textContent='Hapus';
+    r.onclick=()=>{const l=ld();l.splice(i,1);sv(l);drawList()};
+    g.append(o,r);d.appendChild(g);box.appendChild(d);
+  });
+}
+$('#clr').onclick=()=>{if(confirm('Kosongkan Daftar Saya?')){sv([]);drawList()}};
+$('#exp').onclick=()=>{
+  const t=ld().map(x=>x.n+'\t'+x.u).join('\n')||'(kosong)';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='daftar-bedrock.txt';a.click();
+};
+
+drawChips();search(false);
+</script>
+</body>
+</html>
